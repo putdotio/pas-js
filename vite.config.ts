@@ -17,6 +17,7 @@ export default defineConfig({
       {
         files: ["src/cache.ts"],
         rules: {
+          "anti-slop/require-safety-comment-for-type-assertion": "off",
           "typescript/no-unsafe-type-assertion": "off",
         },
       },
@@ -30,7 +31,6 @@ export default defineConfig({
     rules: {
       "anti-slop/no-runtime-typeof": "off",
       "anti-slop/no-unknown-parameters": "off",
-      "anti-slop/require-safety-comment-for-type-assertion": "off",
       "quality/no-object-parameters": "off",
       "quality/no-unsafe-dictionary-type": "off",
     },
