@@ -1,11 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import Cookies from "js-cookie";
 import type { PutioAnalyticsAPI } from "./api";
-import {
-  createClientFactory,
-  createClientFactoryWithDependencies,
-  type PutioAnalyticsClient,
-} from "./client";
+import type { PutioAnalyticsCache } from "./cache";
+import { createClientFactory, createClientFactoryWithDependencies } from "./client";
+import type { PutioAnalyticsClient } from "./client";
 import createUser from "./user";
 
 const anonymousId = "fcdfa284-6ce1-47b4-b2d4-1d5186fc6f14";
@@ -16,13 +14,19 @@ const mockCacheGet = vi.fn();
 const mockCacheSet = vi.fn();
 const mockCacheClear = vi.fn();
 
+type CachedValue = Parameters<PutioAnalyticsCache["set"]>[1];
+
 const mockCacheFactory = () => {
-  const cache: Record<string, unknown> = {};
+  const cache = new Map<string, CachedValue>();
 
   return {
-    clear: mockCacheClear.mockImplementation((key: string) => delete cache[key]),
-    get: mockCacheGet.mockImplementation((key: string) => cache[key]),
-    set: mockCacheSet.mockImplementation((key: string, value: unknown) => (cache[key] = value)),
+    clear: mockCacheClear.mockImplementation((key: string) => cache.delete(key)),
+    get: mockCacheGet.mockImplementation((key: string) => cache.get(key)),
+    set: mockCacheSet.mockImplementation((key: string, value: CachedValue) => {
+      cache.set(key, value);
+
+      return value;
+    }),
   };
 };
 
@@ -30,11 +34,12 @@ const mockAPI: PutioAnalyticsAPI = {
   dispose: vi.fn(),
   post: vi.fn(),
 };
+
 const mockAPIFactory = vi.fn(() => mockAPI);
 
 describe("Client", () => {
   const createClient = createClientFactoryWithDependencies(
-    mockCacheFactory as never,
+    mockCacheFactory,
     createUser,
     mockAPIFactory,
   );

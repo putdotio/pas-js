@@ -43,6 +43,7 @@ const createUser = (cache: PutioAnalyticsCache): IPutioAnalyticsUser => {
 
   const alias = ({ id, hash }: { id: string | number; hash: string }) => {
     attributes.next({ ...attributes.getValue(), id: String(id), hash });
+
     return attributes.getValue();
   };
 
@@ -67,6 +68,7 @@ const createUser = (cache: PutioAnalyticsCache): IPutioAnalyticsUser => {
 
   const clear = () => {
     attributes.next(createAttributes());
+
     return attributes.getValue();
   };
 

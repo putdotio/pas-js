@@ -9,8 +9,11 @@ export interface IPutioAnalyticsAPIRetryItem {
   body: object;
 }
 
-const readRetryQueue = (value: unknown): IPutioAnalyticsAPIRetryItem[] => {
-  if (!Array.isArray(value)) return [];
+const readRetryQueue = (value: unknown): Array<IPutioAnalyticsAPIRetryItem> => {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
   return value.filter(
     (item: unknown): item is IPutioAnalyticsAPIRetryItem =>
       typeof item === "object" &&
@@ -27,13 +30,18 @@ const readRetryQueue = (value: unknown): IPutioAnalyticsAPIRetryItem[] => {
   );
 };
 
-const boundRetryQueue = (items: IPutioAnalyticsAPIRetryItem[]) => {
-  // Reserve space for the cookie name and attributes below browser cookie limits.
+const boundRetryQueue = (items: Array<IPutioAnalyticsAPIRetryItem>) => {
   const maxEncodedBytes = 3000;
-  const encodedSize = (queue: IPutioAnalyticsAPIRetryItem[]) =>
+
+  const encodedSize = (queue: Array<IPutioAnalyticsAPIRetryItem>) =>
     encodeURIComponent(JSON.stringify(queue)).length;
+
   const queue = items.filter((item) => encodedSize([item]) <= maxEncodedBytes).slice(-20);
-  while (encodedSize(queue) > maxEncodedBytes) queue.shift();
+
+  while (encodedSize(queue) > maxEncodedBytes) {
+    queue.shift();
+  }
+
   return queue;
 };
 
@@ -41,7 +49,7 @@ const createAPI = (baseURL: string, cache: PutioAnalyticsCache) => {
   const CACHE_KEY = "pas_js_retry_queue";
   const requests = new Subscription();
 
-  const retryQueue = new BehaviorSubject<IPutioAnalyticsAPIRetryItem[]>(
+  const retryQueue = new BehaviorSubject<Array<IPutioAnalyticsAPIRetryItem>>(
     boundRetryQueue(readRetryQueue(cache.get(CACHE_KEY))),
   );
 
@@ -64,7 +72,9 @@ const createAPI = (baseURL: string, cache: PutioAnalyticsCache) => {
       timeout: 3000,
     });
 
-    if (requests.closed) return request;
+    if (requests.closed) {
+      return request;
+    }
 
     const inFlight = request.subscribe({
       error: (error) => {
@@ -79,6 +89,7 @@ const createAPI = (baseURL: string, cache: PutioAnalyticsCache) => {
         }
       },
     });
+
     requests.add(inFlight);
 
     return request;
@@ -86,7 +97,6 @@ const createAPI = (baseURL: string, cache: PutioAnalyticsCache) => {
 
   return {
     post,
-    // Unsubscribing aborts requests in flight, so their failures never requeue.
     dispose: () => requests.unsubscribe(),
   };
 };

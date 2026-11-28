@@ -83,6 +83,7 @@ describe("user utility", () => {
 
   it("sets user id, hash, and properties when calling the identify method", () => {
     const user = createUser(mockCache);
+
     const attributes = user.identify({
       id: 7,
       hash: "user_hash",
