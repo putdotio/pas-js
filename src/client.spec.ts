@@ -1,11 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import Cookies from "js-cookie";
 import type { PutioAnalyticsAPI } from "./api";
-import {
-  createClientFactory,
-  createClientFactoryWithDependencies,
-  type PutioAnalyticsClient,
-} from "./client";
+import { createClientFactory, createClientFactoryWithDependencies } from "./client";
+import type { PutioAnalyticsClient } from "./client";
 import createUser from "./user";
 
 const anonymousId = "fcdfa284-6ce1-47b4-b2d4-1d5186fc6f14";
