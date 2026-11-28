@@ -18,7 +18,6 @@ export default defineConfig({
       "anti-slop/no-unknown-parameters": "off",
       "anti-slop/require-safety-comment-for-type-assertion": "off",
       "no-console": "off",
-      "no-promise-executor-return": "off",
       "quality/no-object-parameters": "off",
       "quality/no-unsafe-dictionary-type": "off",
       "typescript/no-unnecessary-type-assertion": "off",

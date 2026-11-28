@@ -8,7 +8,10 @@ const removeCookies = () => {
   Cookies.remove("pas_js_retry_queue", { domain: ".put.io" });
 };
 
-const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
+const settle = () =>
+  new Promise((resolve) => {
+    setTimeout(resolve, 10);
+  });
 
 describe("Initialized client", () => {
   beforeEach(() => xhrMock.setup());
