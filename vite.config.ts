@@ -14,7 +14,6 @@ export default defineConfig({
     extends: [uinaf],
     ignorePatterns,
     rules: {
-      "@typescript-eslint/array-type": "off",
       "anti-slop/no-runtime-typeof": "off",
       "anti-slop/no-unknown-parameters": "off",
       "anti-slop/require-readable-spacing": "off",

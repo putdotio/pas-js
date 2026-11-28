@@ -9,7 +9,7 @@ export interface IPutioAnalyticsAPIRetryItem {
   body: object;
 }
 
-const readRetryQueue = (value: unknown): IPutioAnalyticsAPIRetryItem[] => {
+const readRetryQueue = (value: unknown): Array<IPutioAnalyticsAPIRetryItem> => {
   if (!Array.isArray(value)) return [];
   return value.filter(
     (item: unknown): item is IPutioAnalyticsAPIRetryItem =>
@@ -27,10 +27,10 @@ const readRetryQueue = (value: unknown): IPutioAnalyticsAPIRetryItem[] => {
   );
 };
 
-const boundRetryQueue = (items: IPutioAnalyticsAPIRetryItem[]) => {
+const boundRetryQueue = (items: Array<IPutioAnalyticsAPIRetryItem>) => {
   // Reserve space for the cookie name and attributes below browser cookie limits.
   const maxEncodedBytes = 3000;
-  const encodedSize = (queue: IPutioAnalyticsAPIRetryItem[]) =>
+  const encodedSize = (queue: Array<IPutioAnalyticsAPIRetryItem>) =>
     encodeURIComponent(JSON.stringify(queue)).length;
   const queue = items.filter((item) => encodedSize([item]) <= maxEncodedBytes).slice(-20);
   while (encodedSize(queue) > maxEncodedBytes) queue.shift();
@@ -41,7 +41,7 @@ const createAPI = (baseURL: string, cache: PutioAnalyticsCache) => {
   const CACHE_KEY = "pas_js_retry_queue";
   const requests = new Subscription();
 
-  const retryQueue = new BehaviorSubject<IPutioAnalyticsAPIRetryItem[]>(
+  const retryQueue = new BehaviorSubject<Array<IPutioAnalyticsAPIRetryItem>>(
     boundRetryQueue(readRetryQueue(cache.get(CACHE_KEY))),
   );
 

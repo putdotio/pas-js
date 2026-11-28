@@ -175,7 +175,7 @@ describe("api utility", () => {
   });
 
   it("bounds hydrated requests before replay", async () => {
-    const requested: unknown[] = [];
+    const requested: Array<unknown> = [];
     const completed = Promise.withResolvers<void>();
     xhrMock.post(XHR_MOCK_URL, (request, response) => {
       requested.push(JSON.parse(request.body()));
