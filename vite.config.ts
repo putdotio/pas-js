@@ -23,7 +23,6 @@ export default defineConfig({
       "quality/no-unsafe-dictionary-type": "off",
       "typescript/no-unnecessary-type-assertion": "off",
       "typescript/no-unsafe-type-assertion": "off",
-      "uinaf/no-comments": "off",
     },
   },
   pack: {

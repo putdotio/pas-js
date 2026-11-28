@@ -13,9 +13,6 @@ const defaultConfig = {
 
 export type Config = typeof defaultConfig;
 
-// A referrer's path, query, and fragment can carry search terms, so PAS only
-// gets where the visit came from, never which page. `URL#origin` is "null" for
-// app referrers such as android-app://, so build it from protocol and host.
 const referrerOrigin = (referrer: string) => {
   try {
     const { host, protocol } = new URL(referrer);
@@ -95,7 +92,6 @@ export const createClientFactoryWithDependencies =
 
     const dispose = () => {
       api.dispose();
-      // A completed subject ignores `next`, so later calls write no user cookie.
       user.attributes.complete();
     };
 

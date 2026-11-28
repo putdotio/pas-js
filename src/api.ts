@@ -31,7 +31,6 @@ const readRetryQueue = (value: unknown): Array<IPutioAnalyticsAPIRetryItem> => {
 };
 
 const boundRetryQueue = (items: Array<IPutioAnalyticsAPIRetryItem>) => {
-  // Reserve space for the cookie name and attributes below browser cookie limits.
   const maxEncodedBytes = 3000;
 
   const encodedSize = (queue: Array<IPutioAnalyticsAPIRetryItem>) =>
@@ -98,7 +97,6 @@ const createAPI = (baseURL: string, cache: PutioAnalyticsCache) => {
 
   return {
     post,
-    // Unsubscribing aborts requests in flight, so their failures never requeue.
     dispose: () => requests.unsubscribe(),
   };
 };
