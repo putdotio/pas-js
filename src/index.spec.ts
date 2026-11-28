@@ -26,6 +26,7 @@ describe("Initialized client", () => {
     const fail = Promise.withResolvers<void>();
     xhrMock.post("https://pas.put.io/api/events", async (_request, response) => {
       await fail.promise;
+
       return response.status(503);
     });
 
@@ -43,6 +44,7 @@ describe("Initialized client", () => {
     const requested = vi.fn();
     xhrMock.post(/.*/, (_request, response) => {
       requested();
+
       return response.status(200);
     });
 

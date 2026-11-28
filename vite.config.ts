@@ -16,7 +16,6 @@ export default defineConfig({
     rules: {
       "anti-slop/no-runtime-typeof": "off",
       "anti-slop/no-unknown-parameters": "off",
-      "anti-slop/require-readable-spacing": "off",
       "anti-slop/require-safety-comment-for-type-assertion": "off",
       "no-console": "off",
       "no-promise-executor-return": "off",

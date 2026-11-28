@@ -13,6 +13,7 @@ const readRetryQueue = (value: unknown): Array<IPutioAnalyticsAPIRetryItem> => {
   if (!Array.isArray(value)) {
     return [];
   }
+
   return value.filter(
     (item: unknown): item is IPutioAnalyticsAPIRetryItem =>
       typeof item === "object" &&
@@ -32,12 +33,16 @@ const readRetryQueue = (value: unknown): Array<IPutioAnalyticsAPIRetryItem> => {
 const boundRetryQueue = (items: Array<IPutioAnalyticsAPIRetryItem>) => {
   // Reserve space for the cookie name and attributes below browser cookie limits.
   const maxEncodedBytes = 3000;
+
   const encodedSize = (queue: Array<IPutioAnalyticsAPIRetryItem>) =>
     encodeURIComponent(JSON.stringify(queue)).length;
+
   const queue = items.filter((item) => encodedSize([item]) <= maxEncodedBytes).slice(-20);
+
   while (encodedSize(queue) > maxEncodedBytes) {
     queue.shift();
   }
+
   return queue;
 };
 
@@ -85,6 +90,7 @@ const createAPI = (baseURL: string, cache: PutioAnalyticsCache) => {
         }
       },
     });
+
     requests.add(inFlight);
 
     return request;

@@ -4,9 +4,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 const packageDir = process.cwd();
+
 const jsdomVersion = JSON.parse(readFileSync(join(packageDir, "package.json"), "utf8"))
   .devDependencies.jsdom;
+
 const nodeExecutable = process.execPath;
+
 const npmCliPath = join(
   dirname(nodeExecutable),
   "..",
@@ -16,6 +19,7 @@ const npmCliPath = join(
   "bin",
   "npm-cli.js",
 );
+
 const typescriptCliPath = join(packageDir, "node_modules", "typescript", "bin", "tsc");
 
 const assert = (condition, message) => {
@@ -161,6 +165,7 @@ const tests = [
           [typescriptCliPath, "--project", "tsconfig.json"],
           tempDir,
         );
+
         assert(
           typecheckResult.status === 0,
           `consumer typecheck failed: ${typecheckResult.stderr || typecheckResult.stdout}`,

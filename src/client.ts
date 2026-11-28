@@ -19,6 +19,7 @@ export type Config = typeof defaultConfig;
 const referrerOrigin = (referrer: string) => {
   try {
     const { host, protocol } = new URL(referrer);
+
     return `${protocol}//${host}`;
   } catch {
     return "";

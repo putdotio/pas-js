@@ -33,6 +33,7 @@ describe("api utility", () => {
   let mockCache: PutioAnalyticsCache;
   let api = createAPI(BASE_URL, createMockCache());
   const createRequest = () => api.post(REQUEST_PATH, REQUEST_BODY);
+
   const waitForRequestError = () =>
     new Promise<void>((resolve) => {
       createRequest().subscribe({
@@ -106,6 +107,7 @@ describe("api utility", () => {
     xhrMock.post(XHR_MOCK_URL, (_request, response) => {
       requested();
       sent.resolve();
+
       return response.status(200);
     });
     vi.mocked(mockCache.get).mockReturnValue([null, RETRY_ITEM, { id: "missing-path", body: {} }]);
@@ -135,6 +137,7 @@ describe("api utility", () => {
     const persisted = Promise.withResolvers<void>();
     vi.mocked(mockCache.set).mockImplementationOnce((_key, value) => {
       persisted.resolve();
+
       return value;
     });
     api.post(path, body);
@@ -143,9 +146,11 @@ describe("api utility", () => {
 
   it("keeps the newest 20 failed requests", async () => {
     xhrMock.post("/api/a", { status: 503 });
+
     for (let index = 0; index < 30; index++) {
       await postFailedRequest("/a", { i: index });
     }
+
     const queue = vi.mocked(mockCache.set).mock.lastCall?.[1];
     expect(queue).toEqual(
       Array.from({ length: 20 }, (_, index) => ({
@@ -158,11 +163,13 @@ describe("api utility", () => {
 
   it("bounds encoded cookie bytes and keeps recent requests after oversized failures", async () => {
     xhrMock.post(XHR_MOCK_URL, { status: 503 });
+
     for (let index = 0; index < 10; index++) {
       await postFailedRequest(REQUEST_PATH, { index, text: "雪".repeat(100) });
       const queue = vi.mocked(mockCache.set).mock.lastCall?.[1];
       expect(encodeURIComponent(JSON.stringify(queue)).length).toBeLessThanOrEqual(3000);
     }
+
     const beforeOversized = vi.mocked(mockCache.set).mock.lastCall?.[1];
     await postFailedRequest(REQUEST_PATH, { text: "雪".repeat(1000) });
     expect(vi.mocked(mockCache.set).mock.lastCall?.[1]).toEqual(beforeOversized);
@@ -181,9 +188,11 @@ describe("api utility", () => {
     const completed = Promise.withResolvers<void>();
     xhrMock.post(XHR_MOCK_URL, (request, response) => {
       requested.push(JSON.parse(request.body()));
+
       if (requested.length === 2) {
         completed.resolve();
       }
+
       return response.status(200);
     });
     vi.mocked(mockCache.get).mockReturnValue([
