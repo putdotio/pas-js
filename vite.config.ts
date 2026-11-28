@@ -18,7 +18,6 @@ export default defineConfig({
       "anti-slop/no-unknown-parameters": "off",
       "anti-slop/require-readable-spacing": "off",
       "anti-slop/require-safety-comment-for-type-assertion": "off",
-      curly: "off",
       "import/consistent-type-specifier-style": "off",
       "no-console": "off",
       "no-promise-executor-return": "off",

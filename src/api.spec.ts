@@ -143,7 +143,9 @@ describe("api utility", () => {
 
   it("keeps the newest 20 failed requests", async () => {
     xhrMock.post("/api/a", { status: 503 });
-    for (let index = 0; index < 30; index++) await postFailedRequest("/a", { i: index });
+    for (let index = 0; index < 30; index++) {
+      await postFailedRequest("/a", { i: index });
+    }
     const queue = vi.mocked(mockCache.set).mock.lastCall?.[1];
     expect(queue).toEqual(
       Array.from({ length: 20 }, (_, index) => ({
@@ -179,7 +181,9 @@ describe("api utility", () => {
     const completed = Promise.withResolvers<void>();
     xhrMock.post(XHR_MOCK_URL, (request, response) => {
       requested.push(JSON.parse(request.body()));
-      if (requested.length === 2) completed.resolve();
+      if (requested.length === 2) {
+        completed.resolve();
+      }
       return response.status(200);
     });
     vi.mocked(mockCache.get).mockReturnValue([

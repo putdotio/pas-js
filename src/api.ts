@@ -10,7 +10,9 @@ export interface IPutioAnalyticsAPIRetryItem {
 }
 
 const readRetryQueue = (value: unknown): Array<IPutioAnalyticsAPIRetryItem> => {
-  if (!Array.isArray(value)) return [];
+  if (!Array.isArray(value)) {
+    return [];
+  }
   return value.filter(
     (item: unknown): item is IPutioAnalyticsAPIRetryItem =>
       typeof item === "object" &&
@@ -33,7 +35,9 @@ const boundRetryQueue = (items: Array<IPutioAnalyticsAPIRetryItem>) => {
   const encodedSize = (queue: Array<IPutioAnalyticsAPIRetryItem>) =>
     encodeURIComponent(JSON.stringify(queue)).length;
   const queue = items.filter((item) => encodedSize([item]) <= maxEncodedBytes).slice(-20);
-  while (encodedSize(queue) > maxEncodedBytes) queue.shift();
+  while (encodedSize(queue) > maxEncodedBytes) {
+    queue.shift();
+  }
   return queue;
 };
 
@@ -64,7 +68,9 @@ const createAPI = (baseURL: string, cache: PutioAnalyticsCache) => {
       timeout: 3000,
     });
 
-    if (requests.closed) return request;
+    if (requests.closed) {
+      return request;
+    }
 
     const inFlight = request.subscribe({
       error: (error) => {
