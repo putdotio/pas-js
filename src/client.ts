@@ -13,6 +13,7 @@ const defaultConfig = {
 
 export type Config = typeof defaultConfig;
 
+// SAFETY: send only the referrer origin: its path, query and fragment can carry search terms.
 const referrerOrigin = (referrer: string) => {
   try {
     const { host, protocol } = new URL(referrer);
