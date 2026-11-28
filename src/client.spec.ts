@@ -32,7 +32,7 @@ const mockAPIFactory = vi.fn(() => mockAPI);
 
 describe("Client", () => {
   const createClient = createClientFactoryWithDependencies(
-    mockCacheFactory as never,
+    mockCacheFactory,
     createUser,
     mockAPIFactory,
   );

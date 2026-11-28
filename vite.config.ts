@@ -27,7 +27,6 @@ export default defineConfig({
       "anti-slop/require-safety-comment-for-type-assertion": "off",
       "quality/no-object-parameters": "off",
       "quality/no-unsafe-dictionary-type": "off",
-      "typescript/no-unnecessary-type-assertion": "off",
       "typescript/no-unsafe-type-assertion": "off",
     },
   },
