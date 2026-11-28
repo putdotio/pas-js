@@ -15,6 +15,12 @@ export default defineConfig({
     ignorePatterns,
     overrides: [
       {
+        files: ["src/client.ts", "src/user.ts"],
+        rules: {
+          "quality/no-unsafe-dictionary-type": "off",
+        },
+      },
+      {
         files: ["src/cache.ts"],
         rules: {
           "anti-slop/require-safety-comment-for-type-assertion": "off",
@@ -32,7 +38,6 @@ export default defineConfig({
       "anti-slop/no-runtime-typeof": "off",
       "anti-slop/no-unknown-parameters": "off",
       "quality/no-object-parameters": "off",
-      "quality/no-unsafe-dictionary-type": "off",
     },
   },
   pack: {
