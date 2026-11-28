@@ -15,6 +15,12 @@ export default defineConfig({
     ignorePatterns,
     overrides: [
       {
+        files: ["src/cache.ts"],
+        rules: {
+          "typescript/no-unsafe-type-assertion": "off",
+        },
+      },
+      {
         files: ["scripts/**"],
         rules: {
           "no-console": "off",
@@ -27,7 +33,6 @@ export default defineConfig({
       "anti-slop/require-safety-comment-for-type-assertion": "off",
       "quality/no-object-parameters": "off",
       "quality/no-unsafe-dictionary-type": "off",
-      "typescript/no-unsafe-type-assertion": "off",
     },
   },
   pack: {
