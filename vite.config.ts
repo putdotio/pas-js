@@ -13,11 +13,18 @@ export default defineConfig({
     env,
     extends: [uinaf],
     ignorePatterns,
+    overrides: [
+      {
+        files: ["scripts/**"],
+        rules: {
+          "no-console": "off",
+        },
+      },
+    ],
     rules: {
       "anti-slop/no-runtime-typeof": "off",
       "anti-slop/no-unknown-parameters": "off",
       "anti-slop/require-safety-comment-for-type-assertion": "off",
-      "no-console": "off",
       "quality/no-object-parameters": "off",
       "quality/no-unsafe-dictionary-type": "off",
       "typescript/no-unnecessary-type-assertion": "off",
