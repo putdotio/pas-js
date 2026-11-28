@@ -15,6 +15,12 @@ export default defineConfig({
     ignorePatterns,
     overrides: [
       {
+        files: ["src/api.ts"],
+        rules: {
+          "quality/no-object-parameters": "off",
+        },
+      },
+      {
         files: ["src/client.ts", "src/user.ts"],
         rules: {
           "quality/no-unsafe-dictionary-type": "off",
@@ -37,7 +43,6 @@ export default defineConfig({
     rules: {
       "anti-slop/no-runtime-typeof": "off",
       "anti-slop/no-unknown-parameters": "off",
-      "quality/no-object-parameters": "off",
     },
   },
   pack: {

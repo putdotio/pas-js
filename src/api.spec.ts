@@ -10,7 +10,10 @@ import {
 } from "vite-plus/test";
 import xhrMock from "xhr-mock";
 import createAPI from "./api";
+import type { PutioAnalyticsAPI } from "./api";
 import type { PutioAnalyticsCache } from "./cache";
+
+type RequestBody = Parameters<PutioAnalyticsAPI["post"]>[1];
 
 const mockUUID = "fcdfa284-6ce1-47b4-b2d4-1d5186fc6f14";
 
@@ -133,7 +136,7 @@ describe("api utility", () => {
     expect(mockCache.set).toHaveBeenCalledWith(CACHE_KEY, []);
   });
 
-  const postFailedRequest = async (path: string, body: object) => {
+  const postFailedRequest = async (path: string, body: RequestBody) => {
     const persisted = Promise.withResolvers<void>();
     vi.mocked(mockCache.set).mockImplementationOnce((_key, value) => {
       persisted.resolve();
