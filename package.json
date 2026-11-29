@@ -52,7 +52,7 @@
   },
   "dependencies": {
     "js-cookie": "^3.0.8",
-    "query-string": "^9.4.1",
+    "query-string": "^10.0.0",
     "rxjs": "^7.8.2",
     "uuid": "^14.0.1"
   },
