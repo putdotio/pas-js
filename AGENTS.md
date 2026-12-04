@@ -10,15 +10,8 @@ System (PAS). put.io's web app and website install it from npm. Code lives in
 ## Commands
 
 [package.json](./package.json) `scripts` defines every command. Run Vite+
-through the pinned devDependency: `pnpm exec vp`.
-
-Setup and gate:
-
-```bash
-pnpm install
-pnpm exec vp config
-pnpm exec vp run verify
-```
+through the pinned devDependency: `pnpm exec vp`. Setup lives in
+[Contributing](./CONTRIBUTING.md); the gate is `pnpm exec vp run verify`.
 
 ## Rules
 
@@ -27,8 +20,6 @@ pnpm exec vp run verify
 - The package must install and import cleanly outside the workspace; keep
   browser-only assumptions explicit.
 - Default verification stays fixture-backed; keep live PAS calls out of it.
-- `README.md` is for consumers; contributor workflow goes in
-  `CONTRIBUTING.md`.
 
 ## Proof
 
