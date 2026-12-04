@@ -2,12 +2,14 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import Cookies from "js-cookie";
 import createCache from "./cache";
 
+const mockCookies = vi.hoisted(() => ({
+  get: vi.fn<(name: string) => string | undefined>(),
+  remove: vi.fn(),
+  set: vi.fn(),
+}));
+
 vi.mock("js-cookie", () => ({
-  default: {
-    get: vi.fn(),
-    remove: vi.fn(),
-    set: vi.fn(),
-  },
+  default: mockCookies,
 }));
 
 describe("cache utility", () => {
@@ -27,16 +29,16 @@ describe("cache utility", () => {
   });
 
   it("reads and parses cookie data", () => {
-    vi.mocked(Cookies.get).mockReturnValue(JSON.stringify({ foo: "bar" }));
+    mockCookies.get.mockReturnValue(JSON.stringify({ foo: "bar" }));
     expect(cache.get("key")).toEqual({ foo: "bar" });
     expect(Cookies.get).toHaveBeenCalledWith("key");
   });
 
   it("returns undefined when cookie data is absent or invalid", () => {
-    vi.mocked(Cookies.get).mockReturnValue(undefined);
+    mockCookies.get.mockReturnValue(undefined);
     expect(cache.get("key")).toBeUndefined();
 
-    vi.mocked(Cookies.get).mockReturnValue("not json");
+    mockCookies.get.mockReturnValue("not json");
     expect(cache.get("key")).toBeUndefined();
   });
 

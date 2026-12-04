@@ -1,18 +1,15 @@
-import uinaf, { env, ignorePatterns } from "@uinaf/oxlint-config/vite-plus";
+import uinaf, { env, ignorePatterns, options } from "@uinaf/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
-
-const coverageConfig = {
-  exclude: ["src/**/*.spec.*", "dist/**", "coverage/**"],
-  include: ["src/**/*.ts"],
-  provider: "v8",
-  reporter: ["text", "lcov"],
-} as const;
 
 export default defineConfig({
   lint: {
     env,
     extends: [uinaf],
     ignorePatterns,
+    options: {
+      ...options,
+      typeCheck: true,
+    },
     overrides: [
       {
         files: ["src/api.ts"],
@@ -56,7 +53,18 @@ export default defineConfig({
     "*.{js,ts,tsx,mjs,cjs,mts,cts}": "vp check --fix",
   },
   test: {
-    coverage: coverageConfig,
+    coverage: {
+      exclude: ["src/**/*.spec.*", "dist/**", "coverage/**"],
+      include: ["src/**/*.ts"],
+      provider: "v8",
+      reporter: ["text", "lcov"],
+      thresholds: {
+        branches: 100,
+        functions: 100,
+        lines: 100,
+        statements: 100,
+      },
+    },
     environment: "jsdom",
     environmentOptions: {
       jsdom: {
