@@ -69,10 +69,8 @@ const withTempDir = (prefix, run) => {
 const tests = [
   {
     name: "consumer tarball installs in a temp project",
-    run: () =>
+    run: (tarball) =>
       withTempDir("pas-js-consumer-install-", (tempDir) => {
-        const tarball = createPackedTarball(packageDir, tempDir);
-
         writeFileSync(
           join(tempDir, "package.json"),
           JSON.stringify(
@@ -98,10 +96,8 @@ const tests = [
   },
   {
     name: "consumer types compile outside the workspace",
-    run: () =>
+    run: (tarball) =>
       withTempDir("pas-js-consumer-types-", (tempDir) => {
-        const tarball = createPackedTarball(packageDir, tempDir);
-
         writeFileSync(
           join(tempDir, "package.json"),
           JSON.stringify(
@@ -174,10 +170,8 @@ const tests = [
   },
   {
     name: "consumer runtime import works from the installed package",
-    run: () =>
+    run: (tarball) =>
       withTempDir("pas-js-consumer-runtime-", (tempDir) => {
-        const tarball = createPackedTarball(packageDir, tempDir);
-
         writeFileSync(
           join(tempDir, "package.json"),
           JSON.stringify(
@@ -237,10 +231,8 @@ const tests = [
   },
   {
     name: "consumer cannot import internal package paths",
-    run: () =>
+    run: (tarball) =>
       withTempDir("pas-js-consumer-exports-", (tempDir) => {
-        const tarball = createPackedTarball(packageDir, tempDir);
-
         writeFileSync(
           join(tempDir, "package.json"),
           JSON.stringify(
@@ -298,13 +290,19 @@ const tests = [
   },
 ];
 
-for (const test of tests) {
-  try {
-    test.run();
-    console.log(`[pass] ${test.name}`);
-  } catch (error) {
-    console.error(`[fail] ${test.name}`);
-    console.error(error instanceof Error ? error.message : String(error));
-    process.exit(1);
+withTempDir("pas-js-consumer-pack-", (packDir) => {
+  const tarball = createPackedTarball(packageDir, packDir);
+
+  for (const test of tests) {
+    try {
+      test.run(tarball);
+      console.log(`[pass] ${test.name}`);
+    } catch (error) {
+      console.error(`[fail] ${test.name}`);
+      console.error(error instanceof Error ? error.message : String(error));
+      process.exitCode = 1;
+
+      return;
+    }
   }
-}
+});
