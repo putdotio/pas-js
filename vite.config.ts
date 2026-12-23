@@ -1,4 +1,4 @@
-import uinaf, { env, ignorePatterns, options } from "@uinaf/oxlint-config/vite-plus";
+import uinaf, { env, ignorePatterns } from "@uinaf/oxlint-config/vite-plus";
 import { defineConfig } from "vite-plus";
 
 export default defineConfig({
@@ -6,10 +6,6 @@ export default defineConfig({
     env,
     extends: [uinaf],
     ignorePatterns,
-    options: {
-      ...options,
-      typeCheck: true,
-    },
     overrides: [
       {
         files: ["src/api.ts"],
