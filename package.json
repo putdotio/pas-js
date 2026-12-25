@@ -59,7 +59,7 @@
   "devDependencies": {
     "@types/js-cookie": "^3.0.6",
     "@types/node": "^26.1.2",
-    "@uinaf/oxlint-config": "1.0.6",
+    "@uinaf/oxlint-config": "1.0.7",
     "@vitest/coverage-v8": "catalog:",
     "jsdom": "^31.0.0",
     "knip": "^6.24.0",
