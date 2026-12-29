@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 const packageDir = process.cwd();
 
@@ -291,7 +291,13 @@ const tests = [
 ];
 
 withTempDir("pas-js-consumer-pack-", (packDir) => {
-  const tarball = createPackedTarball(packageDir, packDir);
+  const archive = process.argv[2];
+  assert(process.argv.length <= 3 && archive !== "", "expected at most one nonempty archive path");
+
+  const tarball =
+    archive === undefined ? createPackedTarball(packageDir, packDir) : resolve(archive);
+
+  assert(statSync(tarball).isFile(), "expected a package archive");
 
   for (const test of tests) {
     try {
