@@ -1,6 +1,6 @@
 {
   "name": "@putdotio/pas-js",
-  "version": "3.2.1",
+  "version": "0.0.0",
   "description": "Browser analytics client for the put.io Analytics System.",
   "keywords": [
     "analytics",
@@ -47,6 +47,7 @@
     "lint:unused:prod": "vp pack && knip --production --no-gitignore",
     "prepack": "vp pack",
     "test": "vp test",
+    "test:archive": "node ./scripts/consumer-smoke.mjs",
     "test:consumer": "vp pack && node ./scripts/consumer-smoke.mjs",
     "verify": "vp check . && vp pack && knip && knip --production --no-gitignore && vp test run --coverage"
   },
