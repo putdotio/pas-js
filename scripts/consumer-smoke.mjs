@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 const packageDir = process.cwd();
 
@@ -291,7 +291,9 @@ const tests = [
 ];
 
 withTempDir("pas-js-consumer-pack-", (packDir) => {
-  const tarball = createPackedTarball(packageDir, packDir);
+  const tarball = process.argv[2]
+    ? resolve(process.argv[2])
+    : createPackedTarball(packageDir, packDir);
 
   for (const test of tests) {
     try {
