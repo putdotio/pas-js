@@ -1,4 +1,3 @@
-import queryString from "query-string";
 import createAPI from "./api";
 import createCache from "./cache";
 import createUser from "./user";
@@ -77,15 +76,15 @@ export const createClientFactoryWithDependencies =
 
     const pageView = ({ path = window.location.pathname }: { path?: string } = {}) => {
       const { search, origin } = window.location;
-      const { utm_source, utm_medium, utm_campaign } = queryString.parse(search);
+      const query = new URLSearchParams(search);
 
       return track("page_viewed", {
         domain: origin,
         path,
         referrer: referrerOrigin(document.referrer),
-        utm_source,
-        utm_medium,
-        utm_campaign,
+        utm_source: query.get("utm_source") ?? undefined,
+        utm_medium: query.get("utm_medium") ?? undefined,
+        utm_campaign: query.get("utm_campaign") ?? undefined,
       });
     };
 
