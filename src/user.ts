@@ -11,8 +11,8 @@ export interface IPutioAnalyticsUserAttributes {
 
 interface ICachedUserAttributes {
   anonymousId?: string;
-  id?: string | null;
-  hash?: string | null;
+  id?: string;
+  hash?: string;
 }
 
 const isJsonObject = (value: unknown): value is object =>
@@ -21,18 +21,29 @@ const isJsonObject = (value: unknown): value is object =>
 const isCachedString = (value: unknown): value is string =>
   Object.prototype.toString.call(value) === "[object String]";
 
-const isCachedUserAttributes = (value: unknown): value is ICachedUserAttributes =>
-  isJsonObject(value) &&
-  (!("anonymousId" in value) || isCachedString(value.anonymousId)) &&
-  (!("id" in value) || value.id === null || isCachedString(value.id)) &&
-  (!("hash" in value) || value.hash === null || isCachedString(value.hash));
+const isCachedFiniteNumber = (value: unknown): value is number => Number.isFinite(value);
+
+const readCachedAttributes = (value: object | undefined): ICachedUserAttributes => {
+  if (!isJsonObject(value)) {
+    return {};
+  }
+
+  const id = "id" in value ? value.id : undefined;
+
+  return {
+    anonymousId:
+      "anonymousId" in value && isCachedString(value.anonymousId) ? value.anonymousId : undefined,
+    id: isCachedString(id) ? id : isCachedFiniteNumber(id) ? String(id) : undefined,
+    hash: "hash" in value && isCachedString(value.hash) ? value.hash : undefined,
+  };
+};
 
 const createAttributes = (
   cachedAttributes: ICachedUserAttributes = {},
 ): IPutioAnalyticsUserAttributes => ({
   anonymousId: cachedAttributes.anonymousId ?? uuid(),
-  id: cachedAttributes.id ?? undefined,
-  hash: cachedAttributes.hash ?? undefined,
+  id: cachedAttributes.id,
+  hash: cachedAttributes.hash,
   properties: {},
 });
 
@@ -49,10 +60,9 @@ export interface IPutioAnalyticsUser {
 
 const createUser = (cache: PutioAnalyticsCache): IPutioAnalyticsUser => {
   const CACHE_KEY = "pas_js_user";
-  const cachedAttributes = cache.get(CACHE_KEY);
 
   const attributes = new BehaviorSubject(
-    createAttributes(isCachedUserAttributes(cachedAttributes) ? cachedAttributes : undefined),
+    createAttributes(readCachedAttributes(cache.get(CACHE_KEY))),
   );
 
   attributes.subscribe({

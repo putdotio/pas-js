@@ -25,17 +25,17 @@ describe("Initialized client", () => {
     expect(createClient()).toBeTruthy();
   });
 
-  it("recovers from malformed user-cookie state", () => {
+  it("keeps a valid anonymousId when cached id and hash are malformed", () => {
     Cookies.set(
       "pas_js_user",
-      JSON.stringify({ anonymousId: "stale", id: 7, hash: "stale_hash" }),
+      JSON.stringify({ anonymousId: "stale_anonymous_id", id: { bad: true }, hash: { bad: true } }),
       { domain: ".put.io" },
     );
 
     createClient();
 
     expect(JSON.parse(Cookies.get("pas_js_user") ?? "null")).toEqual({
-      anonymousId: expect.any(String),
+      anonymousId: "stale_anonymous_id",
     });
   });
 

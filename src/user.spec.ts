@@ -84,10 +84,7 @@ describe("user utility", () => {
     ["a primitive", "stale"],
     ["null", null],
     ["an array", ["stale"]],
-    [
-      "an object with wrong field types",
-      { anonymousId: "cached_user", id: 7, hash: { value: "x" } },
-    ],
+    ["an object with wrong field types", { anonymousId: 7, id: { value: "x" }, hash: true }],
   ])("treats %s as a missing cached user", (_label, value) => {
     mockCacheGet.mockReturnValueOnce(value);
 
@@ -97,6 +94,52 @@ describe("user utility", () => {
       anonymousId,
       hash: undefined,
       id: undefined,
+      properties: {},
+    });
+  });
+
+  it.each([
+    [
+      "id",
+      { anonymousId: "cached_anonymous_id", id: { value: "x" }, hash: "cached_user_hash" },
+      {
+        anonymousId: "cached_anonymous_id",
+        hash: "cached_user_hash",
+        id: undefined,
+        properties: {},
+      },
+    ],
+    [
+      "hash",
+      { anonymousId: "cached_anonymous_id", id: "77", hash: { value: "x" } },
+      { anonymousId: "cached_anonymous_id", hash: undefined, id: "77", properties: {} },
+    ],
+    [
+      "a non-finite id",
+      { anonymousId: "cached_anonymous_id", id: Number.NaN },
+      { anonymousId: "cached_anonymous_id", hash: undefined, id: undefined, properties: {} },
+    ],
+  ])("keeps a valid anonymousId when %s is malformed", (_field, cached, expected) => {
+    mockCacheGet.mockReturnValueOnce(cached);
+
+    const user = createUser(mockCache);
+
+    expect(user.attributes.getValue()).toEqual(expected);
+  });
+
+  it("converts a finite numeric cached id to a string", () => {
+    mockCacheGet.mockReturnValueOnce({
+      anonymousId: "cached_anonymous_id",
+      hash: "cached_user_hash",
+      id: 77,
+    });
+
+    const user = createUser(mockCache);
+
+    expect(user.attributes.getValue()).toEqual({
+      anonymousId: "cached_anonymous_id",
+      hash: "cached_user_hash",
+      id: "77",
       properties: {},
     });
   });
