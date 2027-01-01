@@ -9,12 +9,31 @@ export interface IPutioAnalyticsUserAttributes {
   properties?: Record<string, unknown>;
 }
 
-const createAttributes = (cachedAttributes = {}): IPutioAnalyticsUserAttributes => ({
-  anonymousId: uuid(),
-  id: undefined,
-  hash: undefined,
+interface ICachedUserAttributes {
+  anonymousId?: string;
+  id?: string | null;
+  hash?: string | null;
+}
+
+const isJsonObject = (value: unknown): value is object =>
+  Object.prototype.toString.call(value) === "[object Object]";
+
+const isCachedString = (value: unknown): value is string =>
+  Object.prototype.toString.call(value) === "[object String]";
+
+const isCachedUserAttributes = (value: unknown): value is ICachedUserAttributes =>
+  isJsonObject(value) &&
+  (!("anonymousId" in value) || isCachedString(value.anonymousId)) &&
+  (!("id" in value) || value.id === null || isCachedString(value.id)) &&
+  (!("hash" in value) || value.hash === null || isCachedString(value.hash));
+
+const createAttributes = (
+  cachedAttributes: ICachedUserAttributes = {},
+): IPutioAnalyticsUserAttributes => ({
+  anonymousId: cachedAttributes.anonymousId ?? uuid(),
+  id: cachedAttributes.id ?? undefined,
+  hash: cachedAttributes.hash ?? undefined,
   properties: {},
-  ...cachedAttributes,
 });
 
 export interface IPutioAnalyticsUser {
@@ -30,7 +49,11 @@ export interface IPutioAnalyticsUser {
 
 const createUser = (cache: PutioAnalyticsCache): IPutioAnalyticsUser => {
   const CACHE_KEY = "pas_js_user";
-  const attributes = new BehaviorSubject(createAttributes(cache.get(CACHE_KEY)));
+  const cachedAttributes = cache.get(CACHE_KEY);
+
+  const attributes = new BehaviorSubject(
+    createAttributes(isCachedUserAttributes(cachedAttributes) ? cachedAttributes : undefined),
+  );
 
   attributes.subscribe({
     next: (nextAttributes) =>

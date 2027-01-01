@@ -25,6 +25,20 @@ describe("Initialized client", () => {
     expect(createClient()).toBeTruthy();
   });
 
+  it("recovers from malformed user-cookie state", () => {
+    Cookies.set(
+      "pas_js_user",
+      JSON.stringify({ anonymousId: "stale", id: 7, hash: "stale_hash" }),
+      { domain: ".put.io" },
+    );
+
+    createClient();
+
+    expect(JSON.parse(Cookies.get("pas_js_user") ?? "null")).toEqual({
+      anonymousId: expect.any(String),
+    });
+  });
+
   it("drops requests in flight on dispose, so their failures queue no retry", async () => {
     const fail = Promise.withResolvers<void>();
     xhrMock.post("https://pas.put.io/api/events", async (_request, response) => {

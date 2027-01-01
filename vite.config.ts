@@ -22,13 +22,6 @@ export default defineConfig({
         },
       },
       {
-        files: ["src/cache.ts"],
-        rules: {
-          "anti-slop/require-safety-comment-for-type-assertion": "off",
-          "typescript/no-unsafe-type-assertion": "off",
-        },
-      },
-      {
         files: ["scripts/**"],
         rules: {
           "no-console": "off",

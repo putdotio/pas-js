@@ -6,9 +6,11 @@ const anonymousId = "fcdfa284-6ce1-47b4-b2d4-1d5186fc6f14";
 
 vi.mock("uuid", () => ({ v4: vi.fn(() => anonymousId) }));
 
+const mockCacheGet = vi.fn();
+
 const mockCache: PutioAnalyticsCache = {
   clear: vi.fn(),
-  get: vi.fn(),
+  get: mockCacheGet,
   set: vi.fn(),
 };
 
@@ -38,7 +40,7 @@ describe("user utility", () => {
   });
 
   it("initializes with persisted attributes when the cache is not empty", () => {
-    vi.mocked(mockCache.get).mockReturnValue({
+    mockCacheGet.mockReturnValue({
       hash: "cached_user_hash",
       id: "77",
     });
@@ -58,6 +60,44 @@ describe("user utility", () => {
       anonymousId,
       hash: "cached_user_hash",
       id: "77",
+    });
+  });
+
+  it("keeps cached anonymous attributes from older cookies", () => {
+    mockCacheGet.mockReturnValueOnce({
+      anonymousId: "cached_anonymous_id",
+      hash: null,
+      id: null,
+    });
+
+    const user = createUser(mockCache);
+
+    expect(user.attributes.getValue()).toEqual({
+      anonymousId: "cached_anonymous_id",
+      hash: undefined,
+      id: undefined,
+      properties: {},
+    });
+  });
+
+  it.each([
+    ["a primitive", "stale"],
+    ["null", null],
+    ["an array", ["stale"]],
+    [
+      "an object with wrong field types",
+      { anonymousId: "cached_user", id: 7, hash: { value: "x" } },
+    ],
+  ])("treats %s as a missing cached user", (_label, value) => {
+    mockCacheGet.mockReturnValueOnce(value);
+
+    const user = createUser(mockCache);
+
+    expect(user.attributes.getValue()).toEqual({
+      anonymousId,
+      hash: undefined,
+      id: undefined,
+      properties: {},
     });
   });
 
