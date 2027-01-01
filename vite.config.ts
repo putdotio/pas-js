@@ -31,7 +31,7 @@ export default defineConfig({
     sourcemap: true,
   },
   staged: {
-    "*.{js,ts,tsx,mjs,cjs,mts,cts}": "vp check --fix",
+    "*": "vp check --fix",
   },
   test: {
     coverage: {
