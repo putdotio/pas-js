@@ -16,12 +16,12 @@ interface ICachedUserAttributes {
 }
 
 const isJsonObject = (value: unknown): value is object =>
-  Object.prototype.toString.call(value) === "[object Object]";
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
-const isCachedString = (value: unknown): value is string =>
-  Object.prototype.toString.call(value) === "[object String]";
+const isCachedString = (value: unknown): value is string => typeof value === "string";
 
-const isCachedFiniteNumber = (value: unknown): value is number => Number.isFinite(value);
+const isCachedFiniteNumber = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value);
 
 const readCachedAttributes = (value: object | undefined): ICachedUserAttributes => {
   if (!isJsonObject(value)) {

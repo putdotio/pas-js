@@ -10,15 +10,7 @@ export default defineConfig({
       {
         files: ["src/api.ts"],
         rules: {
-          "anti-slop/no-runtime-typeof": "off",
-          "anti-slop/no-unknown-parameters": "off",
           "quality/no-object-parameters": "off",
-        },
-      },
-      {
-        files: ["src/client.ts", "src/user.ts"],
-        rules: {
-          "quality/no-unsafe-dictionary-type": "off",
         },
       },
       {

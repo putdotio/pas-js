@@ -6,7 +6,7 @@ export interface IPutioAnalyticsCacheOptions {
 }
 
 const isJsonContainer = (value: unknown): value is object =>
-  Array.isArray(value) || Object.prototype.toString.call(value) === "[object Object]";
+  typeof value === "object" && value !== null;
 
 const parseCookieValue = (value: string | undefined): object | undefined => {
   if (!value) {
