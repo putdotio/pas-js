@@ -42,6 +42,18 @@ describe("cache utility", () => {
     expect(cache.get("key")).toBeUndefined();
   });
 
+  it("returns undefined when cookie data is a primitive or null", () => {
+    for (const value of ["null", "7", '"text"', "true"]) {
+      mockCookies.get.mockReturnValue(value);
+      expect(cache.get("key")).toBeUndefined();
+    }
+  });
+
+  it("reads and parses cookie arrays", () => {
+    mockCookies.get.mockReturnValue(JSON.stringify(["a", "b"]));
+    expect(cache.get("key")).toEqual(["a", "b"]);
+  });
+
   it("calls Cookies.remove to remove data from cookies", () => {
     cache.clear("key");
     expect(Cookies.remove).toHaveBeenCalledWith("key", { domain: options.domain });

@@ -13,6 +13,7 @@ const defaultConfig = {
 export type Config = typeof defaultConfig;
 
 // SAFETY: send only the referrer origin: its path, query and fragment can carry search terms.
+// SAFETY: URL#origin is "null" for app referrers such as android-app://, so build it from protocol and host.
 const referrerOrigin = (referrer: string) => {
   try {
     const { host, protocol } = new URL(referrer);
@@ -92,6 +93,7 @@ export const createClientFactoryWithDependencies =
 
     const dispose = () => {
       api.dispose();
+      // SAFETY: a completed subject ignores next, so later calls write no user cookie.
       user.attributes.complete();
     };
 

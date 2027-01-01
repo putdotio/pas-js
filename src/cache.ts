@@ -5,13 +5,18 @@ export interface IPutioAnalyticsCacheOptions {
   expires: number;
 }
 
-const parseCookieValue = <T extends object>(value: string | undefined) => {
+const isJsonContainer = (value: unknown): value is object =>
+  typeof value === "object" && value !== null;
+
+const parseCookieValue = (value: string | undefined): object | undefined => {
   if (!value) {
     return undefined;
   }
 
   try {
-    return JSON.parse(value) as T;
+    const parsed: unknown = JSON.parse(value);
+
+    return isJsonContainer(parsed) ? parsed : undefined;
   } catch {
     return undefined;
   }
@@ -28,7 +33,7 @@ const createCache = <T extends object>(options: IPutioAnalyticsCacheOptions) => 
     return value;
   },
 
-  get: (key: string) => parseCookieValue<T>(Cookies.get(key)),
+  get: (key: string): object | undefined => parseCookieValue(Cookies.get(key)),
 
   clear: (key: string) => Cookies.remove(key, { domain: options.domain }),
 });

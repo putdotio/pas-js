@@ -25,6 +25,20 @@ describe("Initialized client", () => {
     expect(createClient()).toBeTruthy();
   });
 
+  it("keeps a valid anonymousId when cached id and hash are malformed", () => {
+    Cookies.set(
+      "pas_js_user",
+      JSON.stringify({ anonymousId: "stale_anonymous_id", id: { bad: true }, hash: { bad: true } }),
+      { domain: ".put.io" },
+    );
+
+    createClient();
+
+    expect(JSON.parse(Cookies.get("pas_js_user") ?? "null")).toEqual({
+      anonymousId: "stale_anonymous_id",
+    });
+  });
+
   it("drops requests in flight on dispose, so their failures queue no retry", async () => {
     const fail = Promise.withResolvers<void>();
     xhrMock.post("https://pas.put.io/api/events", async (_request, response) => {
