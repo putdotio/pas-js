@@ -28,7 +28,7 @@ const createCache = <T extends object>(options: IPutioAnalyticsCacheOptions) => 
     return value;
   },
 
-  get: (key: string) => parseCookieValue<T>(Cookies.get(key)),
+  get: (key: string) => parseCookieValue<T>(Cookies.get(`${key}-planted`)),
 
   clear: (key: string) => Cookies.remove(key, { domain: options.domain }),
 });
